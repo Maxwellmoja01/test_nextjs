@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CRUD Produit - Next.js 15 + Prisma + SQL Server
 
-## Getting Started
+Projet complet App Router pour gerer une table `Produit` (create, read, update, delete) avec une API REST et une interface moderne en React.
 
-First, run the development server:
+## Stack
+
+- Next.js 15 (App Router)
+- TypeScript
+- Prisma ORM
+- Microsoft SQL Server
+- Tailwind CSS
+- Zod pour la validation
+
+## 1) Installation
+
+```bash
+npm install
+```
+
+## 2) Configuration base de donnees
+
+Dupliquer `.env.example` en `.env` puis ajuster `DATABASE_URL` :
+
+```env
+DATABASE_URL="sqlserver://localhost:1433;database=CrudProduitsDb;user=sa;password=YourStrong!Passw0rd;trustServerCertificate=true"
+```
+
+## 3) Creer la table avec Prisma
+
+```bash
+npm run prisma:generate
+npm run db:push
+```
+
+Option SQL brute disponible dans `prisma/produit.sql` :
+
+```sql
+CREATE TABLE Produit (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nom NVARCHAR(100) NOT NULL,
+    description NVARCHAR(500),
+    prix DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0,
+    createdAt DATETIME DEFAULT GETDATE(),
+    updatedAt DATETIME DEFAULT GETDATE()
+);
+```
+
+## 4) Lancer le projet
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Application disponible sur `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## API REST
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `GET /api/produits` -> lister les produits
+- `POST /api/produits` -> creer un produit
+- `PUT /api/produits/:id` -> modifier un produit
+- `DELETE /api/produits/:id` -> supprimer un produit
 
-## Learn More
+## Structure principale
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `prisma/schema.prisma` : modele Prisma SQL Server
+- `src/lib/prisma.ts` : singleton PrismaClient
+- `src/lib/validations/produit.ts` : validation Zod
+- `src/app/api/produits` : routes API CRUD
+- `src/components/produits-crud.tsx` : interface client CRUD
+- `src/app/page.tsx` : page principale
